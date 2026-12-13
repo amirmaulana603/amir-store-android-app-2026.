@@ -1,0 +1,265 @@
+
+name: Build AMIR STORE APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil repository
+        uses: actions/checkout@v4
+
+      - name: Siapkan Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Siapkan Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Buat proyek Android
+        shell: bash
+        run: |
+          mkdir -p app/src/main/java/com/amirstore/app
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/drawable
+
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "AMIR-STORE"
+          include ':app'
+          EOF
+
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.7.3' apply false
+          }
+          EOF
+
+          cat > app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
+
+          android {
+              namespace 'com.amirstore.app'
+              compileSdk 35
+
+              defaultConfig {
+                  applicationId 'com.amirstore.app'
+                  minSdk 21
+                  targetSdk 28
+                  versionCode 1
+                  versionName '1.0'
+              }
+
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF
+
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+
+              <application
+                  android:theme="@style/AppTheme"
+                  android:label="AMIR STORE"
+                  android:icon="@drawable/app_icon"
+                  android:usesCleartextTraffic="false"
+                  android:hardwareAccelerated="true">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:screenOrientation="portrait">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > app/src/main/res/values/styles.xml <<'EOF'
+          <resources>
+              <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+                  <item name="android:fontFamily">sans</item>
+                  <item name="android:colorAccent">#16C85C</item>
+                  <item name="android:statusBarColor">#064B2B</item>
+                  <item name="android:navigationBarColor">#064B2B</item>
+                  <item name="android:windowLightStatusBar">false</item>
+                  <item name="android:windowActionModeOverlay">true</item>
+              </style>
+          </resources>
+          EOF
+
+          cat > app/src/main/res/drawable/app_icon.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path android:fillColor="#064B2B"
+                  android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#16C85C"
+                  android:pathData="M54,13L91,34L91,75L54,96L17,75L17,34z"/>
+              <path android:fillColor="#FFFFFF"
+                  android:pathData="M29,69L45,35L55,35L71,69L59,69L54,57L46,57L41,69z"/>
+              <path android:fillColor="#FFFFFF"
+                  android:pathData="M62,35L75,35L75,69L62,69z"/>
+          </vector>
+          EOF
+
+          cat > app/src/main/java/com/amirstore/app/MainActivity.java <<'EOF'
+          package com.amirstore.app;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.graphics.Color;
+          import android.view.Gravity;
+          import android.view.View;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.widget.FrameLayout;
+          import android.widget.ProgressBar;
+          import android.widget.TextView;
+
+          public class MainActivity extends Activity {
+              private WebView webView;
+              private ProgressBar progress;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  getWindow().setStatusBarColor(Color.rgb(6,75,43));
+                  getWindow().setNavigationBarColor(Color.rgb(6,75,43));
+
+                  showSplash();
+
+                  new Handler().postDelayed(() -> openStore(), 1200);
+              }
+
+              private void showSplash() {
+                  FrameLayout layout = new FrameLayout(this);
+                  layout.setBackgroundColor(Color.rgb(6,75,43));
+
+                  TextView title = new TextView(this);
+                  title.setText("AMIR STORE");
+                  title.setTextColor(Color.WHITE);
+                  title.setTextSize(30);
+                  title.setGravity(Gravity.CENTER);
+                  title.setTypeface(null, 1);
+
+                  TextView subtitle = new TextView(this);
+                  subtitle.setText("FOREST EMERALD STORE");
+                  subtitle.setTextColor(Color.rgb(150,230,180));
+                  subtitle.setTextSize(12);
+                  subtitle.setGravity(Gravity.CENTER);
+
+                  FrameLayout.LayoutParams titleParams =
+                      new FrameLayout.LayoutParams(-1, 70, Gravity.CENTER);
+                  titleParams.bottomMargin = 25;
+                  layout.addView(title, titleParams);
+
+                  FrameLayout.LayoutParams subParams =
+                      new FrameLayout.LayoutParams(-1, 40, Gravity.CENTER);
+                  subParams.topMargin = 55;
+                  layout.addView(subtitle, subParams);
+
+                  setContentView(layout);
+              }
+
+              private void openStore() {
+                  FrameLayout layout = new FrameLayout(this);
+
+                  webView = new WebView(this);
+                  webView.setBackgroundColor(Color.rgb(233,248,238));
+                  webView.getSettings().setJavaScriptEnabled(true);
+                  webView.getSettings().setDomStorageEnabled(true);
+                  webView.getSettings().setMediaPlaybackRequiresUserGesture(true);
+                  webView.setWebViewClient(new WebViewClient());
+
+                  progress = new ProgressBar(this, null,
+                      android.R.attr.progressBarStyleHorizontal);
+                  progress.setMax(100);
+
+                  webView.setWebChromeClient(new android.webkit.WebChromeClient() {
+                      @Override
+                      public void onProgressChanged(WebView view, int value) {
+                          progress.setProgress(value);
+                          progress.setVisibility(value >= 100 ? View.GONE : View.VISIBLE);
+                      }
+                  });
+
+                  layout.addView(webView,
+                      new FrameLayout.LayoutParams(-1, -1));
+
+                  FrameLayout.LayoutParams progressParams =
+                      new FrameLayout.LayoutParams(-1, 5, Gravity.TOP);
+                  layout.addView(progress, progressParams);
+
+                  setContentView(layout);
+
+                  webView.loadUrl(
+                      "https://amirmaulana603.github.io/Website.amir-store/"
+                  );
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (webView != null && webView.canGoBack()) {
+                      webView.goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
+              }
+
+              @Override
+              protected void onDestroy() {
+                  if (webView != null) {
+                      webView.destroy();
+                  }
+                  super.onDestroy();
+              }
+          }
+          EOF
+
+      - name: Bangun APK
+        run: gradle assembleDebug
+
+      - name: Simpan APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AMIR-STORE-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
