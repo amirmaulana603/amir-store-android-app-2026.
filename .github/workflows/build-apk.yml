@@ -230,10 +230,9 @@ jobs:
                   layout.addView(progress, progressParams);
 
                   setContentView(layout);
-
-                  webView.loadUrl(
-                      "https://amirmaulana603.github.io/Website.amir-store/"
-                  );
+webView.loadUrl(
+    "https://amirmaulana603.github.io/Website.amir-store/pelanggan.html"
+);
               }
 
               @Override
