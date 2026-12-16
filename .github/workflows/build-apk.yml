@@ -1,3 +1,4 @@
+
 name: Build AMIR STORE APK
 
 on:
@@ -36,14 +37,14 @@ jobs:
           mkdir -p app/src/main/res/values
           mkdir -p app/src/main/res/drawable-nodpi
 
-          if [ ! -f app-icon.png ]; then
-            echo "ERROR: app-icon.png tidak ditemukan di folder utama repository."
+          test -f app-icon.png || {
+            echo "Logo app-icon.png tidak ditemukan!"
             exit 1
-          fi
+          }
 
           cp app-icon.png app/src/main/res/drawable-nodpi/app_icon.png
 
-          cat > settings.gradle <<'GRADLE_EOF'
+          cat > settings.gradle <<'EOF'
           pluginManagement {
               repositories {
                   google()
@@ -60,15 +61,15 @@ jobs:
           }
           rootProject.name = "AMIR-STORE"
           include ':app'
-          GRADLE_EOF
+          EOF
 
-          cat > build.gradle <<'GRADLE_EOF'
+          cat > build.gradle <<'EOF'
           plugins {
               id 'com.android.application' version '8.7.3' apply false
           }
-          GRADLE_EOF
+          EOF
 
-          cat > app/build.gradle <<'GRADLE_EOF'
+          cat > app/build.gradle <<'EOF'
           plugins {
               id 'com.android.application'
           }
@@ -90,9 +91,9 @@ jobs:
                   targetCompatibility JavaVersion.VERSION_17
               }
           }
-          GRADLE_EOF
+          EOF
 
-          cat > app/src/main/AndroidManifest.xml <<'MANIFEST_EOF'
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
 
@@ -115,9 +116,9 @@ jobs:
                   </activity>
               </application>
           </manifest>
-          MANIFEST_EOF
+          EOF
 
-          cat > app/src/main/res/values/styles.xml <<'STYLE_EOF'
+          cat > app/src/main/res/values/styles.xml <<'EOF'
           <resources>
               <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
                   <item name="android:fontFamily">sans</item>
@@ -128,9 +129,9 @@ jobs:
                   <item name="android:windowActionModeOverlay">true</item>
               </style>
           </resources>
-          STYLE_EOF
+          EOF
 
-          cat > app/src/main/java/com/amirstore/app/MainActivity.java <<'JAVA_EOF'
+          cat > app/src/main/java/com/amirstore/app/MainActivity.java <<'EOF'
           package com.amirstore.app;
 
           import android.app.Activity;
@@ -152,8 +153,10 @@ jobs:
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+
                   getWindow().setStatusBarColor(Color.rgb(6,75,43));
                   getWindow().setNavigationBarColor(Color.rgb(6,75,43));
+
                   showSplash();
                   new Handler().postDelayed(() -> openStore(), 1200);
               }
@@ -184,11 +187,13 @@ jobs:
                       new FrameLayout.LayoutParams(-1, 40, Gravity.CENTER);
                   subParams.topMargin = 55;
                   layout.addView(subtitle, subParams);
+
                   setContentView(layout);
               }
 
               private void openStore() {
                   FrameLayout layout = new FrameLayout(this);
+
                   webView = new WebView(this);
                   webView.setBackgroundColor(Color.rgb(233,248,238));
                   webView.getSettings().setJavaScriptEnabled(true);
@@ -208,11 +213,15 @@ jobs:
                       }
                   });
 
-                  layout.addView(webView, new FrameLayout.LayoutParams(-1, -1));
+                  layout.addView(webView,
+                      new FrameLayout.LayoutParams(-1, -1));
+
                   FrameLayout.LayoutParams progressParams =
                       new FrameLayout.LayoutParams(-1, 5, Gravity.TOP);
                   layout.addView(progress, progressParams);
+
                   setContentView(layout);
+
                   webView.loadUrl(
                       "https://amirmaulana603.github.io/Website.amir-store/pelanggan.html"
                   );
@@ -235,7 +244,7 @@ jobs:
                   super.onDestroy();
               }
           }
-          JAVA_EOF
+          EOF
 
       - name: Bangun APK
         run: gradle assembleDebug
